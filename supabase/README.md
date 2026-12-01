@@ -17,7 +17,6 @@ MindLog uses Supabase Auth (Google OAuth) and PostgreSQL as the active cloud sto
 - Each CRUD policy uses `auth.uid()`; update policies check both the existing and new row.
 - The composite foreign key on medication logs prevents a log from referencing a medication owned by a different user.
 - Client-side account filtering and in-memory cache scoping complement RLS; they are not substitutes for database authorization.
-- Optionally, for a personal deployment that should accept only one approved account, use [owner_only.sql](./owner_only.sql) after the main schema. Replace the placeholder with the intended user UID in your own SQL Editor; do not commit that UID.
 
 ## Verification checklist
 
