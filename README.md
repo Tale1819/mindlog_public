@@ -1,6 +1,6 @@
 # MindLog
 
-MindLog is a mobile-first personal health tracking web app for recording daily symptoms, notes, and medication intake, and reviewing trends over time.
+MindLog is a mobile-first web app for tracking daily symptoms, notes, and medication intake. I moved storage from IndexedDB to Supabase so users can access their records across devices, and added PostgreSQL row-level security to isolate records by account.
 
 [Live application](https://mindlog-orcin.vercel.app/) · [Database setup](supabase/README.md)
 
@@ -11,7 +11,7 @@ MindLog is a mobile-first personal health tracking web app for recording daily s
 | | |
 | --- | --- |
 | Development period | October 2026 |
-| Role | Solo personal project, using Codex for development assistance; requirements definition and result verification |
+| Role | Solo developer responsible for product design, implementation, and deployment, with Codex assistance |
 | Tech stack | React, TypeScript, Vite, Tailwind CSS, Supabase, PostgreSQL, Google OAuth, Vercel |
 | Previous storage | IndexedDB (Dexie) |
 
@@ -45,7 +45,7 @@ The application originally stored records in IndexedDB. Its active data access l
 | Records were limited to one browser/device. | Replaced the active local storage path with a cloud data access layer. Authenticated users can retrieve the same records on different devices. |
 | Health data must stay isolated between accounts. | Enabled PostgreSQL Row Level Security on four tables, with authenticated-user ownership policies for each CRUD operation. |
 | Multiple views and components could request the same data. | Implemented a 60-second in-memory cache, scoped by user ID, and deduplicated in-flight reads. Writes invalidate affected entries. |
-| Stale data could reappear after logout, account changes, or writes. | Clear cached results on authentication changes, remount the app per user, and use an epoch and generation counter to prevent stale in-flight responses from repopulating the cache. |
+| Stale data could reappear after logout, account changes, or writes. | Clear the cache when the signed-in user ID changes or the user signs out, and remount the app for each account. Cache counters prevent in-flight reads from repopulating entries cleared by account changes or invalidated by writes. |
 | Restoring a backup must not destroy existing records. | Validate JSON version 2, duplicate keys, and medication references; insert missing entries only, preserving existing values. |
 
 These decisions can be inspected in [mindlogApi.ts](src/lib/mindlogApi.ts), [AuthGate.tsx](src/components/AuthGate.tsx), [DataBackup.tsx](src/components/DataBackup.tsx), and [schema.sql](supabase/schema.sql).
@@ -64,8 +64,8 @@ These decisions can be inspected in [mindlogApi.ts](src/lib/mindlogApi.ts), [Aut
 Prerequisites: Node.js 22.13+ (22.x) or 24+, npm, and your own Supabase project.
 
 ```bash
-git clone https://github.com/Tale1819/mindlog.git
-cd mindlog
+git clone https://github.com/Tale1819/mindlog_public.git
+cd mindlog_public
 npm ci
 cp .env.example .env.local
 ```
@@ -99,7 +99,6 @@ src/
 └── db.ts                    # Legacy IndexedDB implementation
 supabase/
 ├── schema.sql              # Database schema and RLS policies
-├── owner_only.sql          # Optional single-account restriction template
 └── README.md               # Setup and security notes
 public/
 └── manifest.webmanifest    # Mobile installation metadata
